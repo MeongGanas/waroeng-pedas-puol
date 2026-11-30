@@ -48,6 +48,9 @@ export function CartProvider({ children }) {
     }
   }, [tableNumber]);
 
+  // Notifikasi singkat "ditambahkan ke keranjang" untuk feedback UI
+  const [lastAdded, setLastAdded] = useState(null);
+
   const addToCart = (menu, quantity = 1, spicyLevel = 0, notes = '', sambalType = null, portionSize = null) => {
     setCartItems(prev => {
       // Cari apakah item dengan menu_id, level pedas, sambal, ukuran, dan catatan yang sama sudah ada di keranjang
@@ -60,13 +63,14 @@ export function CartProvider({ children }) {
       );
 
       if (existingIndex > -1) {
-        const updated = [...prev];
-        updated[existingIndex].quantity += quantity;
-        return updated;
+        return prev.map((item, i) =>
+          i === existingIndex ? { ...item, quantity: item.quantity + quantity } : item
+        );
       }
 
       return [...prev, { menu, quantity, spicyLevel, notes, sambalType, portionSize }];
     });
+    setLastAdded({ name: menu.name, quantity, at: Date.now() });
   };
 
   const updateQuantity = (index, newQty) => {
@@ -74,11 +78,7 @@ export function CartProvider({ children }) {
       removeFromCart(index);
       return;
     }
-    setCartItems(prev => {
-      const updated = [...prev];
-      updated[index].quantity = newQty;
-      return updated;
-    });
+    setCartItems(prev => prev.map((item, i) => (i === index ? { ...item, quantity: newQty } : item)));
   };
 
   const removeFromCart = (index) => {
@@ -103,6 +103,7 @@ export function CartProvider({ children }) {
       totalItemsCount,
       tableNumber,
       setTableNumber,
+      lastAdded,
     }}>
       {children}
     </CartContext.Provider>

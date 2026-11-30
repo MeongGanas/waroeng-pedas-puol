@@ -5,6 +5,25 @@
 @layer base {
   body {
     @apply bg-stone-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 antialiased font-sans selection:bg-red-500 selection:text-white transition-colors duration-200;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Ring fokus yang jelas untuk navigasi keyboard */
+  :focus-visible {
+    @apply outline-none ring-2 ring-red-500 ring-offset-2 ring-offset-stone-50 dark:ring-offset-neutral-950;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 

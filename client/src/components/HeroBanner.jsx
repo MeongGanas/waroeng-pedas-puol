@@ -1,47 +1,59 @@
 import React from "react";
-import { Flame, Utensils, Banknote, Phone } from "lucide-react";
+import { Flame, MousePointerClick, ShoppingBag, Banknote } from "lucide-react";
+
+const STEPS = [
+    { icon: MousePointerClick, title: "Pilih menu", desc: "Atur level pedas & sambal" },
+    { icon: ShoppingBag, title: "Kirim pesanan", desc: "Makan di sini / bungkus" },
+    { icon: Banknote, title: "Bayar di kasir", desc: "Tunai atau QRIS kasir" },
+];
 
 export default function HeroBanner() {
     return (
-        <div className="relative overflow-hidden rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-5 sm:p-7 mb-7 shadow-sm">
-            <div className="relative z-10 max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 dark:bg-red-950/80 border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 text-xs font-bold mb-3">
-                    <Flame className="w-3.5 h-3.5 text-red-500 fill-red-500 animate-pulse" />
-                    Penyetan • Sambal Bawang, Tomat & Tempong
-                </div>
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-red-600 via-red-600 to-orange-500 text-white p-5 sm:p-7 mb-2 shadow-lg shadow-red-600/20">
+            {/* Ornamen */}
+            <Flame
+                className="absolute -right-6 -bottom-8 w-44 h-44 sm:w-56 sm:h-56 text-white/10 fill-white/10 rotate-12 pointer-events-none"
+                aria-hidden="true"
+            />
 
-                <h2 className="text-xl sm:text-3xl font-extrabold text-neutral-900 dark:text-white tracking-tight leading-tight mb-2">
-                    Pedasnya <span className="text-red-600 dark:text-red-500">Nampol Nagih Puooll!</span> 🔥
-                </h2>
-
-                <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 mb-5 leading-relaxed">
-                    Penyetan lengkap dengan 3 varian sambal juara. Level pedas
-                    dari <strong>Play Group, TK, SD, SMP, SMA</strong> hingga{" "}
-                    <strong>Kuliah 🔥</strong>. Pesan langsung dari meja atau bawa pulang, bayar di kasir!
+            <div className="relative max-w-2xl">
+                <p className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur text-[11px] font-bold mb-3">
+                    <Flame className="w-3.5 h-3.5 fill-white" aria-hidden="true" />
+                    Sambal Bawang • Tomat • Tempong
                 </p>
 
-                {/* Feature Badges */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-                    <div className="flex items-center gap-2 bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 p-2.5 rounded-xl">
-                        <Utensils className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        <span className="text-neutral-700 dark:text-neutral-300 font-medium">
-                            Makan di Meja & Bungkus
-                        </span>
-                    </div>
-                    <div className="flex items-center gap-2 bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 p-2.5 rounded-xl">
-                        <Banknote className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                        <span className="text-neutral-700 dark:text-neutral-300 font-medium">
-                            Bayar di Kasir
-                        </span>
-                    </div>
-                    <div className="flex items-center gap-2 bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 p-2.5 rounded-xl col-span-2 sm:col-span-1">
-                        <Phone className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
-                        <span className="text-neutral-700 dark:text-neutral-300 font-medium">
-                            WA: 0852-3069-7857
-                        </span>
-                    </div>
-                </div>
+                <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-[1.1] mb-2">
+                    Pedasnya Nampol,
+                    <br />
+                    Nagih Puooll!
+                </h2>
+
+                <p className="text-xs sm:text-sm text-red-50/90 leading-relaxed max-w-md">
+                    Level pedas dari <strong className="text-white">Play Group</strong> sampai{" "}
+                    <strong className="text-white">Kuliah 🔥</strong>. Pesan langsung dari HP-mu.
+                </p>
             </div>
-        </div>
+
+            {/* Cara pesan */}
+            <ol className="relative mt-5 grid grid-cols-3 gap-2 sm:gap-3 max-w-2xl">
+                {STEPS.map(({ icon: Icon, title, desc }, i) => (
+                    <li
+                        key={title}
+                        className="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-2.5 sm:p-3"
+                    >
+                        <div className="flex items-center gap-1.5 mb-1">
+                            <span className="w-5 h-5 rounded-full bg-white text-red-600 text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                                {i + 1}
+                            </span>
+                            <Icon className="w-3.5 h-3.5 opacity-80 hidden sm:block" aria-hidden="true" />
+                        </div>
+                        <p className="text-[11px] sm:text-xs font-bold leading-tight">{title}</p>
+                        <p className="text-[10px] sm:text-[11px] text-red-50/80 leading-tight mt-0.5 hidden sm:block">
+                            {desc}
+                        </p>
+                    </li>
+                ))}
+            </ol>
+        </section>
     );
 }
