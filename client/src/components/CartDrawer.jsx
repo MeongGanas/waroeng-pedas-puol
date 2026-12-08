@@ -93,6 +93,11 @@ export default function CartDrawer({ isOpen, onClose, onOpenCheckout }) {
                   </h4>
 
                   <div className="flex items-center flex-wrap gap-1.5 mb-1">
+                    {item.riceType && (
+                      <span className="text-[10px] bg-neutral-200/70 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 px-1.5 py-0.5 rounded font-medium">
+                        {item.riceType}
+                      </span>
+                    )}
                     {item.sambalType && (
                       <span className="text-[10px] bg-neutral-200/70 dark:bg-neutral-800 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded font-medium">
                         {item.sambalType}

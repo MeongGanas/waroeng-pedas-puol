@@ -19,7 +19,7 @@ export default function HeroBanner() {
             <div className="relative max-w-2xl">
                 <p className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur text-[11px] font-bold mb-3">
                     <Flame className="w-3.5 h-3.5 fill-white" aria-hidden="true" />
-                    Sambal Bawang • Tomat • Tempong
+                    Sambal Bawang • Tomat • Tempong • Matah
                 </p>
 
                 <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-[1.1] mb-2">

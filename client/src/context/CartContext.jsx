@@ -52,7 +52,7 @@ export function CartProvider({ children }) {
   // Notifikasi singkat "ditambahkan ke keranjang" untuk feedback UI
   const [lastAdded, setLastAdded] = useState(null);
 
-  const addToCart = (menu, quantity = 1, spicyLevel = 0, notes = '', sambalType = null, portionSize = null) => {
+  const addToCart = (menu, quantity = 1, spicyLevel = 0, notes = '', sambalType = null, portionSize = null, riceType = null) => {
     setCartItems(prev => {
       // Cari apakah item dengan menu_id, level pedas, sambal, ukuran, dan catatan yang sama sudah ada di keranjang
       const existingIndex = prev.findIndex(
@@ -60,7 +60,8 @@ export function CartProvider({ children }) {
                 item.spicyLevel === spicyLevel && 
                 item.notes === notes &&
                 item.sambalType === sambalType &&
-                item.portionSize === portionSize
+                item.portionSize === portionSize &&
+                (item.riceType ?? null) === riceType
       );
 
       if (existingIndex > -1) {
@@ -69,7 +70,7 @@ export function CartProvider({ children }) {
         );
       }
 
-      return [...prev, { menu, quantity, spicyLevel, notes, sambalType, portionSize }];
+      return [...prev, { menu, quantity, spicyLevel, notes, sambalType, portionSize, riceType }];
     });
     setLastAdded({ name: menu.name, quantity, at: Date.now() });
   };

@@ -17,6 +17,7 @@ class OrderItem extends Model
         'price',
         'spicy_level',
         'sambal_type',
+        'rice_type',
         'portion_size',
         'notes',
     ];

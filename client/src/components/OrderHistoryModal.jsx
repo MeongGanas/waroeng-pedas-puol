@@ -139,7 +139,8 @@ export default function OrderHistoryModal({ isOpen, onClose }) {
                       <div key={itemIdx} className="flex justify-between text-neutral-700 dark:text-neutral-300 text-[11px]">
                         <span className="truncate pr-2">
                           {item.quantity}x {item.menu?.name || 'Menu'}
-                          {item.sambal_type && ` (${item.sambal_type})`}
+                          {(item.rice_type || item.sambal_type) &&
+                            ` (${[item.rice_type, item.sambal_type].filter(Boolean).join(', ')})`}
                           {item.spicy_level > 0 && ` [Lv ${item.spicy_level}]`}
                         </span>
                         <span className="text-neutral-500 dark:text-neutral-400 font-mono shrink-0">

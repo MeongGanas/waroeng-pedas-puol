@@ -40,7 +40,8 @@ class OrderController extends Controller
             'items.*.menu_id' => 'required|exists:menus,id',
             'items.*.quantity' => 'required|integer|min:1',
             'items.*.spicy_level' => 'nullable|integer|min:0|max:6',
-            'items.*.sambal_type' => 'nullable|string|max:50',
+            'items.*.sambal_type' => 'nullable|in:Sambal Bawang,Sambal Tomat,Sambal Tempong,Sambal Matah',
+            'items.*.rice_type' => 'nullable|in:Nasi Putih,Nasi Daun Jeruk',
             'items.*.portion_size' => 'nullable|string|max:50',
             'items.*.notes' => 'nullable|string|max:255',
         ]);
@@ -48,7 +49,7 @@ class OrderController extends Controller
         return DB::transaction(function () use ($validated) {
             // Hitung harga asli dari database (mencegah manipulasi harga dari client)
             $menuIds = collect($validated['items'])->pluck('menu_id');
-            $menus = Menu::whereIn('id', $menuIds)->get()->keyBy('id');
+            $menus = Menu::with('category')->whereIn('id', $menuIds)->get()->keyBy('id');
 
             $totalAmount = 0;
             $orderItemsData = [];
@@ -79,6 +80,10 @@ class OrderController extends Controller
                     'price' => $unitPrice,
                     'spicy_level' => $menu->is_spicy_customizable ? ($item['spicy_level'] ?? 0) : 0,
                     'sambal_type' => $item['sambal_type'] ?? null,
+                    // Pilihan nasi hanya untuk Penyetan; default Nasi Putih
+                    'rice_type' => $menu->category?->slug === 'penyetan'
+                        ? ($item['rice_type'] ?? 'Nasi Putih')
+                        : null,
                     'portion_size' => $portionSize,
                     'notes' => $item['notes'] ?? null,
                 ];
@@ -315,6 +320,9 @@ class OrderController extends Controller
 
             if ($item->portion_size) {
                 $details[] = "Ukuran: {$item->portion_size}";
+            }
+            if ($item->rice_type) {
+                $details[] = "Nasi: {$item->rice_type}";
             }
             if ($item->sambal_type) {
                 $details[] = "Sambal: {$item->sambal_type}";

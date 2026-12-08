@@ -86,6 +86,7 @@ export default function CheckoutModal({ isOpen, onClose, onOrderSuccess }) {
           spicy_level: item.spicyLevel,
           sambal_type: item.sambalType,
           portion_size: item.portionSize,
+          rice_type: item.riceType || null,
           notes: item.notes,
         })),
       };

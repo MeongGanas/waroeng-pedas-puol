@@ -3,11 +3,13 @@ import { X, Plus, Minus, ShoppingBag, Utensils } from 'lucide-react';
 import SpicyLevelPicker from './SpicyLevelPicker';
 import { useCart } from '../context/CartContext';
 import { getSizeOptions, getUnitPrice, formatRupiah } from '../utils/price';
+import { RICE_OPTIONS, DEFAULT_RICE, hasRiceOption } from '../utils/options';
 
 const SAMBAL_OPTIONS = [
   { id: 'Sambal Bawang', label: 'Sambal Bawang', icon: '🧄', image: '/images/menu/sambal-bawang.webp', desc: 'Bawang gurih minyak panas pedas mantap' },
   { id: 'Sambal Tomat', label: 'Sambal Tomat', icon: '🍅', image: '/images/menu/sambal-tomat.webp', desc: 'Segar asam manis pedas nikmat' },
   { id: 'Sambal Tempong', label: 'Sambal Tempong', icon: '🌶️', image: '/images/menu/sambal-tempong.webp', desc: 'Sambal mentah terasi khas Banyuwangi super pedas' },
+  { id: 'Sambal Matah', label: 'Sambal Matah', icon: '🧅', image: '/images/menu/sambal-matah.webp', desc: 'Irisan bawang merah, serai & cabai segar khas Bali' },
 ];
 
 export default function MenuCustomModal({ menu, onClose }) {
@@ -15,6 +17,8 @@ export default function MenuCustomModal({ menu, onClose }) {
   const [quantity, setQuantity] = useState(1);
   const [spicyLevel, setSpicyLevel] = useState(menu?.is_spicy_customizable ? 1 : 0);
   const [sambalType, setSambalType] = useState('Sambal Bawang');
+  const showRice = hasRiceOption(menu);
+  const [riceType, setRiceType] = useState(DEFAULT_RICE);
   const sizeOptions = getSizeOptions(menu);
   // Default Jumbo jika tersedia, selain itu ukuran terkecil
   const [portionSize, setPortionSize] = useState(
@@ -62,7 +66,8 @@ export default function MenuCustomModal({ menu, onClose }) {
       spicyLevel,
       notes,
       menu?.is_spicy_customizable ? sambalType : null,
-      hasSizeChoice ? portionSize : null
+      hasSizeChoice ? portionSize : null,
+      showRice ? riceType : null
     );
     handleClose();
   };
@@ -109,6 +114,33 @@ export default function MenuCustomModal({ menu, onClose }) {
         <div className="p-4 sm:p-6 overflow-y-auto space-y-5 no-scrollbar">
           <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">{menu.description}</p>
 
+          {/* Pilihan Nasi (khusus Penyetan) */}
+          {showRice && (
+            <div className="space-y-2">
+              <label className="text-xs sm:text-sm font-semibold text-neutral-800 dark:text-neutral-200 block">
+                Pilih Nasi:
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                {RICE_OPTIONS.map(rice => (
+                  <button
+                    key={rice.id}
+                    type="button"
+                    onClick={() => setRiceType(rice.id)}
+                    aria-pressed={riceType === rice.id}
+                    className={`py-2 px-3 rounded-xl border text-left transition-all ${
+                      riceType === rice.id
+                        ? 'border-red-500 bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-white ring-1 ring-red-500/50'
+                        : 'border-neutral-200 bg-neutral-50 text-neutral-600 hover:text-neutral-900 hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-400 dark:hover:text-neutral-200'
+                    }`}
+                  >
+                    <span className={`text-xs block ${riceType === rice.id ? 'font-bold' : 'font-semibold'}`}>{rice.label}</span>
+                    <span className="text-[10px] block opacity-75 leading-tight mt-0.5">{rice.desc}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Pilihan Sambal (Khas Waroeng Pedes Puooll) */}
           {menu.is_spicy_customizable && (
             <div className="space-y-2">
@@ -116,7 +148,7 @@ export default function MenuCustomModal({ menu, onClose }) {
                 <Utensils className="w-4 h-4 text-red-500" />
                 Pilih Varian Sambal:
               </label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {SAMBAL_OPTIONS.map(sambal => (
                   <button
                     key={sambal.id}

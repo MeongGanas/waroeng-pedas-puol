@@ -68,6 +68,7 @@ function formatOfflineWhatsApp(order) {
   order.items.forEach(item => {
     const details = [];
     if (item.portion_size) details.push(`Ukuran: ${item.portion_size}`);
+    if (item.rice_type) details.push(`Nasi: ${item.rice_type}`);
     if (item.sambal_type) details.push(`Sambal: ${item.sambal_type}`);
     if (item.spicy_level > 0) details.push(`Level: ${LEVEL_NAMES[item.spicy_level] || item.spicy_level}`);
 

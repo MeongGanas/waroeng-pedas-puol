@@ -15,9 +15,13 @@ class MenuController extends Controller
      */
     public function categories(): JsonResponse
     {
+        // Kategori tanpa menu aktif tidak ditampilkan
         $categories = Category::withCount(['menus' => function ($query) {
             $query->where('is_available', true);
-        }])->orderBy('sort_order')->get();
+        }])
+            ->whereHas('menus', fn ($query) => $query->where('is_available', true))
+            ->orderBy('sort_order')
+            ->get();
 
         return response()->json([
             'status' => 'success',

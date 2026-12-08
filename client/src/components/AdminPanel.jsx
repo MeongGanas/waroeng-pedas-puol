@@ -189,6 +189,11 @@ export default function AdminPanel() {
                       <div className="flex justify-between items-center text-neutral-200 font-semibold gap-1">
                         <span>{item.quantity}x {item.menu?.name || 'Menu'}</span>
                         <div className="flex items-center gap-1 shrink-0">
+                          {item.rice_type && (
+                            <span className="text-[10px] bg-neutral-800 text-neutral-300 px-1.5 py-0.5 rounded font-medium">
+                              {item.rice_type}
+                            </span>
+                          )}
                           {item.sambal_type && (
                             <span className="text-[10px] bg-neutral-800 text-amber-300 px-1.5 py-0.5 rounded font-medium">
                               {item.sambal_type}
