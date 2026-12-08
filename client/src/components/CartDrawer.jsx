@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Trash2, Plus, Minus, ArrowRight, Flame, ShoppingBag } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { getUnitPrice } from '../utils/price';
 
 export default function CartDrawer({ isOpen, onClose, onOpenCheckout }) {
   const { cartItems, updateQuantity, clearCart, totalAmount, totalItemsCount } = useCart();
@@ -113,7 +114,7 @@ export default function CartDrawer({ isOpen, onClose, onOpenCheckout }) {
                       </span>
                     )}
                     <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                      Rp {(item.menu.price * item.quantity).toLocaleString('id-ID')}
+                      Rp {(getUnitPrice(item.menu, item.portionSize) * item.quantity).toLocaleString('id-ID')}
                     </span>
                   </div>
 

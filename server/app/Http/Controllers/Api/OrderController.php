@@ -59,16 +59,27 @@ class OrderController extends Controller
                     throw new Exception("Menu '{$menu->name}' saat ini tidak tersedia.");
                 }
 
-                $subtotal = $menu->price * $item['quantity'];
+                // Ukuran hanya berlaku untuk menu yang punya pilihan harga per ukuran
+                $portionSize = $item['portion_size'] ?? null;
+                if (!empty($menu->size_prices)) {
+                    if ($portionSize === null || !array_key_exists($portionSize, $menu->size_prices)) {
+                        throw new Exception("Ukuran untuk '{$menu->name}' tidak valid.");
+                    }
+                } else {
+                    $portionSize = null;
+                }
+
+                $unitPrice = $menu->priceForSize($portionSize);
+                $subtotal = $unitPrice * $item['quantity'];
                 $totalAmount += $subtotal;
 
                 $orderItemsData[] = [
                     'menu_id' => $menu->id,
                     'quantity' => $item['quantity'],
-                    'price' => $menu->price,
+                    'price' => $unitPrice,
                     'spicy_level' => $menu->is_spicy_customizable ? ($item['spicy_level'] ?? 0) : 0,
                     'sambal_type' => $item['sambal_type'] ?? null,
-                    'portion_size' => $item['portion_size'] ?? null,
+                    'portion_size' => $portionSize,
                     'notes' => $item['notes'] ?? null,
                 ];
             }

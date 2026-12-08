@@ -1,4 +1,5 @@
 import { DUMMY_CATEGORIES, DUMMY_MENUS } from '../data/dummyData';
+import { getUnitPrice } from '../utils/price';
 
 // Base URL API:
 // 1. Jika ada environment variable VITE_API_BASE_URL, gunakan itu.
@@ -145,7 +146,7 @@ export const api = {
       let totalAmount = 0;
       const items = payload.items.map(it => {
         const menu = DUMMY_MENUS.find(m => m.id === it.menu_id) || { name: 'Menu Waroeng', price: 15000 };
-        const price = menu.price;
+        const price = getUnitPrice(menu, it.portion_size);
         totalAmount += price * it.quantity;
         return {
           ...it,

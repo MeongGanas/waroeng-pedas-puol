@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { getUnitPrice } from '../utils/price';
 
 const CartContext = createContext();
 
@@ -89,7 +90,10 @@ export function CartProvider({ children }) {
     setCartItems([]);
   };
 
-  const totalAmount = cartItems.reduce((sum, item) => sum + (item.menu.price * item.quantity), 0);
+  const totalAmount = cartItems.reduce(
+    (sum, item) => sum + getUnitPrice(item.menu, item.portionSize) * item.quantity,
+    0
+  );
   const totalItemsCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (

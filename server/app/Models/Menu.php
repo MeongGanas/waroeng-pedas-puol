@@ -16,6 +16,7 @@ class Menu extends Model
         'slug',
         'description',
         'price',
+        'size_prices',
         'image_url',
         'is_spicy_customizable',
         'max_spicy_level',
@@ -25,11 +26,26 @@ class Menu extends Model
 
     protected $casts = [
         'price' => 'float',
+        'size_prices' => 'array',
         'is_spicy_customizable' => 'boolean',
         'is_best_seller' => 'boolean',
         'is_available' => 'boolean',
         'max_spicy_level' => 'integer',
     ];
+
+    /**
+     * Harga satuan sesuai ukuran (K / J / SJ). Menu tanpa pilihan ukuran
+     * memakai harga dasar.
+     */
+    public function priceForSize(?string $size): float
+    {
+        $sizes = $this->size_prices ?? [];
+        if ($size !== null && isset($sizes[$size])) {
+            return (float) $sizes[$size];
+        }
+
+        return (float) $this->price;
+    }
 
     public function category(): BelongsTo
     {

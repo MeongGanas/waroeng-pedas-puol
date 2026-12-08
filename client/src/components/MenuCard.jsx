@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import { Flame, Star, Plus, UtensilsCrossed } from 'lucide-react';
+import { hasSizes } from '../utils/price';
 
 export default function MenuCard({ menu, onSelect }) {
   const [imgState, setImgState] = useState('loading'); // loading | loaded | error
   const isAvailable = menu.is_available !== false;
+  const fromPrice = hasSizes(menu);
 
   return (
     <button
       type="button"
       onClick={() => isAvailable && onSelect(menu)}
       disabled={!isAvailable}
-      aria-label={`${menu.name}, Rp ${menu.price.toLocaleString('id-ID')}${isAvailable ? '' : ', habis'}`}
+      aria-label={`${menu.name}, ${fromPrice ? 'mulai ' : ''}Rp ${menu.price.toLocaleString('id-ID')}${isAvailable ? '' : ', habis'}`}
       className="group text-left bg-white dark:bg-neutral-900/70 border border-neutral-200/90 dark:border-neutral-800/90 rounded-2xl overflow-hidden transition-all duration-300 flex flex-col shadow-sm enabled:hover:-translate-y-0.5 enabled:hover:border-red-500/40 enabled:hover:shadow-xl enabled:hover:shadow-red-600/10 enabled:active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
     >
       {/* Image */}
@@ -74,7 +76,10 @@ export default function MenuCard({ menu, onSelect }) {
         )}
 
         <div className="flex items-center justify-between gap-2 mt-auto">
-          <span className="font-extrabold text-sm sm:text-[15px] text-neutral-900 dark:text-white tabular-nums">
+          <span className="font-extrabold text-sm sm:text-[15px] text-neutral-900 dark:text-white tabular-nums leading-tight">
+            {fromPrice && (
+              <span className="block text-[10px] font-semibold text-neutral-500 dark:text-neutral-400">mulai</span>
+            )}
             Rp {menu.price.toLocaleString('id-ID')}
           </span>
 

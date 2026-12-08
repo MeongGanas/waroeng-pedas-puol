@@ -2,17 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { X, Plus, Minus, ShoppingBag, Utensils } from 'lucide-react';
 import SpicyLevelPicker from './SpicyLevelPicker';
 import { useCart } from '../context/CartContext';
+import { getSizeOptions, getUnitPrice, formatRupiah } from '../utils/price';
 
 const SAMBAL_OPTIONS = [
-  { id: 'Sambal Bawang', label: 'Sambal Bawang', icon: '🧄', desc: 'Bawang gurih minyak panas pedas mantap' },
-  { id: 'Sambal Tomat', label: 'Sambal Tomat', icon: '🍅', desc: 'Segar asam manis pedas nikmat' },
-  { id: 'Sambal Tempong', label: 'Sambal Tempong', icon: '🌶️', desc: 'Sambal mentah terasi khas Banyuwangi super pedas' },
-];
-
-const SIZE_OPTIONS = [
-  { id: 'K', label: 'Kecil (K)' },
-  { id: 'J', label: 'Jumbo (J)' },
-  { id: 'SJ', label: 'Super Jumbo (SJ)' },
+  { id: 'Sambal Bawang', label: 'Sambal Bawang', icon: '🧄', image: '/images/menu/sambal-bawang.webp', desc: 'Bawang gurih minyak panas pedas mantap' },
+  { id: 'Sambal Tomat', label: 'Sambal Tomat', icon: '🍅', image: '/images/menu/sambal-tomat.webp', desc: 'Segar asam manis pedas nikmat' },
+  { id: 'Sambal Tempong', label: 'Sambal Tempong', icon: '🌶️', image: '/images/menu/sambal-tempong.webp', desc: 'Sambal mentah terasi khas Banyuwangi super pedas' },
 ];
 
 export default function MenuCustomModal({ menu, onClose }) {
@@ -20,7 +15,11 @@ export default function MenuCustomModal({ menu, onClose }) {
   const [quantity, setQuantity] = useState(1);
   const [spicyLevel, setSpicyLevel] = useState(menu?.is_spicy_customizable ? 1 : 0);
   const [sambalType, setSambalType] = useState('Sambal Bawang');
-  const [portionSize, setPortionSize] = useState('J'); // Default Jumbo
+  const sizeOptions = getSizeOptions(menu);
+  // Default Jumbo jika tersedia, selain itu ukuran terkecil
+  const [portionSize, setPortionSize] = useState(
+    () => sizeOptions.find((s) => s.id === 'J')?.id || sizeOptions[0]?.id || null
+  );
   const [notes, setNotes] = useState('');
   const [isVisible, setIsVisible] = useState(false);
 
@@ -53,7 +52,8 @@ export default function MenuCustomModal({ menu, onClose }) {
 
   if (!menu) return null;
 
-  const isDrink = menu?.category?.slug === 'minuman' || (menu?.price <= 12000 && (menu?.name?.toLowerCase().includes('es ') || menu?.name?.toLowerCase().includes('teh')));
+  const hasSizeChoice = sizeOptions.length > 0;
+  const unitPrice = getUnitPrice(menu, hasSizeChoice ? portionSize : null);
 
   const handleAdd = () => {
     addToCart(
@@ -62,12 +62,12 @@ export default function MenuCustomModal({ menu, onClose }) {
       spicyLevel,
       notes,
       menu?.is_spicy_customizable ? sambalType : null,
-      isDrink ? portionSize : null
+      hasSizeChoice ? portionSize : null
     );
     handleClose();
   };
 
-  const subtotal = (menu?.price || 0) * quantity;
+  const subtotal = unitPrice * quantity;
 
   return (
     <div 
@@ -101,7 +101,7 @@ export default function MenuCustomModal({ menu, onClose }) {
 
           <div className="absolute bottom-3 left-4 right-4 z-10">
             <h3 className="font-extrabold text-lg sm:text-xl text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">{menu.name}</h3>
-            <p className="text-xs text-neutral-200 font-semibold drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">Rp {menu.price.toLocaleString('id-ID')} / porsi</p>
+            <p className="text-xs text-neutral-200 font-semibold drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">{hasSizeChoice ? `${formatRupiah(unitPrice)} / gelas ${portionSize}` : `${formatRupiah(unitPrice)} / porsi`}</p>
           </div>
         </div>
 
@@ -122,14 +122,20 @@ export default function MenuCustomModal({ menu, onClose }) {
                     key={sambal.id}
                     type="button"
                     onClick={() => setSambalType(sambal.id)}
-                    className={`p-2.5 rounded-xl border text-center transition-all ${
+                    aria-pressed={sambalType === sambal.id}
+                    className={`p-1.5 rounded-xl border text-center transition-all ${
                       sambalType === sambal.id
                         ? 'border-red-500 bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-white font-bold ring-1 ring-red-500/50'
                         : 'border-neutral-200 bg-neutral-50 text-neutral-600 hover:text-neutral-900 hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-400 dark:hover:text-neutral-200'
                     }`}
                   >
-                    <span className="text-base block mb-0.5">{sambal.icon}</span>
-                    <span className="text-xs block leading-tight">{sambal.label}</span>
+                    <img
+                      src={sambal.image}
+                      alt=""
+                      loading="lazy"
+                      className="w-full aspect-[4/3] object-cover rounded-lg mb-1.5 bg-neutral-200 dark:bg-neutral-800"
+                    />
+                    <span className="text-xs block leading-tight pb-0.5">{sambal.label}</span>
                   </button>
                 ))}
               </div>
@@ -149,13 +155,13 @@ export default function MenuCustomModal({ menu, onClose }) {
           )}
 
           {/* Pilihan Ukuran untuk Minuman (K / J / SJ) */}
-          {isDrink && (
+          {hasSizeChoice && (
             <div className="space-y-2">
               <label className="text-xs sm:text-sm font-semibold text-neutral-800 dark:text-neutral-200 block">
                 Pilih Ukuran Gelas:
               </label>
-              <div className="grid grid-cols-3 gap-2">
-                {SIZE_OPTIONS.map(size => (
+              <div className={`grid gap-2 ${sizeOptions.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
+                {sizeOptions.map(size => (
                   <button
                     key={size.id}
                     type="button"
@@ -166,7 +172,10 @@ export default function MenuCustomModal({ menu, onClose }) {
                         : 'border-neutral-200 bg-neutral-50 text-neutral-600 hover:text-neutral-900 hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-400 dark:hover:text-neutral-200'
                     }`}
                   >
-                    {size.label}
+                    <span className="block">{size.label} ({size.id})</span>
+                    <span className={`block mt-0.5 tabular-nums ${portionSize === size.id ? '' : 'text-neutral-500 dark:text-neutral-500'}`}>
+                      {formatRupiah(size.price)}
+                    </span>
                   </button>
                 ))}
               </div>
